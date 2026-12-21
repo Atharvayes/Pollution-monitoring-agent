@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AirQuality MAS</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AQ</div>
+            <div>
+                <h2>AirQuality</h2>
+                <span>Multi-Agent System</span>
+            </div>
+        </div>
+
+        <button class="new-chat" id="newChatButton">
+            + New conversation
+        </button>
+
+        <div class="sidebar-section">
+            <p class="section-label">WORKSPACE</p>
+
+            <button class="nav-item active" data-view="chat">
+                <span>◉</span> AI Assistant
+            </button>
+
+            <button class="nav-item" data-view="dashboard">
+                <span>▦</span> Analytics
+            </button>
+
+            <button class="nav-item" data-view="jobs">
+                <span>◷</span> Extraction History
+            </button>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span id="connectionStatus">Checking system...</span>
+            </div>
+            <p>Powered by Groq + OpenAQ</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">AI Assistant</h1>
+                <p id="pageSubtitle">
+                    Ask questions about air quality using natural language.
+                </p>
+            </div>
+
+            <div class="topbar-tag">
+                <span class="status-dot"></span>
+                AI System
+            </div>
+        </header>
+
+
+        <!-- CHAT VIEW -->
+
+        <section class="view active" id="chatView">
+
+            <div class="chat-container">
+
+                <div class="welcome" id="welcomeScreen">
+
+                    <div class="welcome-icon">✦</div>
+
+                    <h2>What would you like to analyze?</h2>
+
+                    <p>
+                        Ask the AirQuality Multi-Agent System to retrieve,
+                        analyze and visualize air-quality data.
+                    </p>
+
+                    <div class="suggestions">
+
+                        <button class="suggestion"
+                            data-prompt="Calculate the average PM2.5 concentration in Bengaluru from December 1 to December 3, 2026.">
+                            <strong>Analyze PM2.5</strong>
+                            <span>Calculate average concentration</span>
+                        </button>
+
+                        <button class="suggestion"
+                            data-prompt="Show me the daily PM2.5 trend in Bengaluru from December 1 to December 3, 2026.">
+                            <strong>Pollutant trends</strong>
+                            <span>Analyze daily pollution trends</span>
+                        </button>
+
+                        <button class="suggestion"
+                            data-prompt="Generate an air quality dashboard for Bengaluru from December 1 to December 3, 2026.">
+                            <strong>Generate dashboard</strong>
+                            <span>Create interactive visualizations</span>
+                        </button>
+
+                        <button class="suggestion"
+                            data-prompt="Show me the pollutant summary for Bengaluru from December 1 to December 3, 2026.">
+                            <strong>Pollutant overview</strong>
+                            <span>Compare available pollutants</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="messages" id="messages"></div>
+
+
+                <form class="chat-input-area" id="chatForm">
+
+                    <div class="input-wrapper">
+
+                        <textarea
+                            id="messageInput"
+                            placeholder="Ask anything about air quality..."
+                            rows="1"
+                            required
+                        ></textarea>
+
+                        <button type="submit" id="sendButton">
+                            ↑
+                        </button>
+
+                    </div>
+
+                    <p class="input-note">
+                        AI-generated analysis may require verification.
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- DASHBOARD VIEW -->
+
+        <section class="view" id="dashboardView">
+
+            <div class="dashboard-content">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>System Overview</h2>
+                        <p>Summary of data currently stored in SQLite.</p>
+                    </div>
+
+                    <button class="refresh-button" id="refreshOverview">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card">
+                        <span>Locations</span>
+                        <h2 id="locationCount">--</h2>
+                        <p>Monitoring locations</p>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span>Sensors</span>
+                        <h2 id="sensorCount">--</h2>
+                        <p>Registered sensors</p>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span>Measurements</span>
+                        <h2 id="measurementCount">--</h2>
+                        <p>Stored readings</p>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span>Extraction Jobs</span>
+                        <h2 id="jobCount">--</h2>
+                        <p>Total jobs executed</p>
+                    </div>
+
+                </div>
+
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Generated Visualizations</h2>
+                        <p>Open interactive Plotly charts generated by the Analytics Tool.</p>
+                    </div>
+                </div>
+
+                <div class="chart-grid" id="chartGrid">
+                    <div class="empty-state">
+                        Loading charts...
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- JOB HISTORY VIEW -->
+
+        <section class="view" id="jobsView">
+
+            <div class="dashboard-content">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Extraction History</h2>
+                        <p>Recent data extraction and storage jobs.</p>
+                    </div>
+
+                    <button class="refresh-button" id="refreshJobs">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>City</th>
+                                <th>Date Range</th>
+                                <th>Locations</th>
+                                <th>Sensors</th>
+                                <th>Records</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="jobsTable">
+                            <tr>
+                                <td colspan="7">Loading jobs...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
